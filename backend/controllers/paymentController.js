@@ -1,3 +1,5 @@
+// eslint-disable-next-line import/no-unresolved, node/no-missing-require
+const { webhooks } = require('@polar-sh/sdk/2026-10');
 const polar = require('../utils/polar');
 const User = require('../models/userModel');
 const catchAsync = require('../utils/catchAsync');
@@ -24,8 +26,8 @@ exports.createCheckoutSession = catchAsync(async (req, res, next) => {
   try {
     const checkout = await polar.checkouts.create({
       products: [productId],
-      customerEmail: userEmail,
-      successUrl: `${FRONTEND_URL}/transactions?payment=success`,
+      customer_email: userEmail,
+      success_url: `${FRONTEND_URL}/transactions?payment=success`,
       metadata: {
         userId,
         statusToSet: 'premium',
@@ -80,37 +82,35 @@ exports.createCheckoutSession = catchAsync(async (req, res, next) => {
  * This is the external flipper that changes the source of truth in the database.
  */
 exports.handleWebhook = async (req, res) => {
-  // Verify the webhook signature
+  // Verify the webhook signature and parse against 2026-10 schemas
   let event;
   try {
-    const webhookBody = req.body.toString('utf8');
-    const webhookHeaders = req.headers;
-
-    // Validate the event using Polar SDK
     if (!process.env.POLAR_WEBHOOK_SECRET) {
       throw new Error('POLAR_WEBHOOK_SECRET is not defined');
     }
 
-    const result = await polar.validateWebhook({
-      request: {
-        body: webhookBody,
-        headers: webhookHeaders,
-        method: 'POST',
-        url: `${req.protocol}://${req.get('host')}${req.originalUrl}`,
+    event = await webhooks.validateEvent(
+      req.body,
+      {
+        'webhook-id': req.header('webhook-id') ?? '',
+        'webhook-timestamp': req.header('webhook-timestamp') ?? '',
+        'webhook-signature': req.header('webhook-signature') ?? '',
       },
-      secret: process.env.POLAR_WEBHOOK_SECRET,
-    });
-
-    event = result;
+      process.env.POLAR_WEBHOOK_SECRET,
+    );
   } catch (err) {
     console.error(`❌ Webhook verification failed: ${err.message}`);
-    return res.status(400).send(`Webhook Error: ${err.message}`);
+    const statusCode = err instanceof webhooks.PolarWebhookVerificationError
+      ? 403
+      : 400;
+    return res.status(statusCode).send(`Webhook Error: ${err.message}`);
   }
 
   const eventType = event.type;
   const { data } = event;
+  const eventId = req.header('webhook-id') || data.id;
 
-  console.log(`Received Polar event: ${eventType} (id: ${event.id})`);
+  console.log(`Received Polar event: ${eventType} (id: ${eventId})`);
 
   try {
     switch (eventType) {
@@ -136,38 +136,38 @@ exports.handleWebhook = async (req, res) => {
         const userId = data.metadata?.userId;
         const { status } = data;
         const polarSubscriptionId = data.id;
+        const polarCustomerId = data.customer_id;
 
         let user;
         if (userId) {
           user = await User.findById(userId);
-        } else if (data.customerId) {
-          user = await User.findOne({ polarCustomerId: data.customerId });
+        } else if (polarCustomerId) {
+          user = await User.findOne({ polarCustomerId });
         }
 
         // --- BULLETPROOF FALLBACK FOR EXISTING SANDBOX CUSTOMERS ---
         // If customer.created didn't fire, we still need to map the user.
         // Polar Subscription objects usually include customer details or an email fallback.
         if (!user) {
-          const emailFallback =
-            data.customer?.email || data.customer_email || data.customerEmail;
+          const emailFallback = data.customer?.email || data.customer_email;
           if (emailFallback) {
             user = await User.findOne({ email: emailFallback });
           }
         }
 
         if (!user) {
-          console.warn(`User not found for subscription event: ${event.id}`);
+          console.warn(`User not found for subscription event: ${eventId}`);
           return res.status(200).json({ received: true });
         }
 
         const updates = {
           polarSubscriptionId,
-          polarCustomerId: data.customerId, // Capture this
+          polarCustomerId, // Capture this
           subscriptionStatus: status === 'active' ? 'premium' : 'free',
         };
 
-        if (data.currentPeriodEnd) {
-          updates.subscriptionExpires = new Date(data.currentPeriodEnd);
+        if (data.current_period_end) {
+          updates.subscriptionExpires = new Date(data.current_period_end);
         }
 
         await User.findByIdAndUpdate(user.id, updates, { new: true });
@@ -238,12 +238,12 @@ exports.createCustomerPortalSession = catchAsync(async (req, res, next) => {
 
   try {
     const session = await polar.customerSessions.create({
-      customerId: user.polarCustomerId,
+      customer_id: user.polarCustomerId,
     });
 
     res.status(200).json({
       status: 'success',
-      portalUrl: session.customerPortalUrl,
+      portalUrl: session.customer_portal_url,
     });
   } catch (error) {
     console.error('Polar Portal Session Creation Failed:', error);

@@ -1,9 +1,10 @@
 // src/utils/polar.js
-const { Polar } = require('@polar-sh/sdk');
+// eslint-disable-next-line import/no-unresolved, node/no-missing-require
+const { createPolar } = require('@polar-sh/sdk/2026-10');
 
-const polar = new Polar({
+const polar = createPolar({
   accessToken: process.env.POLAR_ACCESS_TOKEN,
-  server: process.env.NODE_ENV === 'production' ? 'production' : 'sandbox', // Use sandbox for testing
+  environment: process.env.NODE_ENV === 'production' ? 'production' : 'sandbox', // Use sandbox for testing
 });
 
 module.exports = polar;
