@@ -1,0 +1,4 @@
+node_modules/
+ffmpeg-bin
+still-*.png
+render.log

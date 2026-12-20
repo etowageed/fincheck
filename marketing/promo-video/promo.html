@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Plete Finance — 15s Promo</title>
+<link rel="stylesheet" href="fonts/jakarta.css" />
+<link rel="stylesheet" href="primeicons.css" />
+<style>
+  :root {
+    --cream: #fdfbf7; --ink: #0f172a; --ink8: #1e293b; --ink4: #94a3b8;
+    --purple: #8b5cf6; --lime: #D1FF4F; --pink: #ec4899; --yellow: #fcd34d; --cyan: #06b6d4; --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--cream); }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+  .scene { position: absolute; inset: 0; display: none; }
+  .abs { position: absolute; }
+  .grad { background: linear-gradient(90deg, var(--purple), var(--pink), var(--amber)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .55; }
+  .tag { display: inline-flex; align-items: center; gap: 12px; padding: 12px 24px; border-radius: 999px; font-weight: 800; font-size: 24px; letter-spacing: .02em; }
+  .card { background: #fff; border-radius: 36px; box-shadow: 0 40px 100px -30px rgba(15,23,42,.35), 0 0 0 1px rgba(15,23,42,.05); }
+  .h-big { font-weight: 800; letter-spacing: -0.045em; line-height: 1.02; }
+
+  /* Scene 1 */
+  #s1 .word { display: inline-block; margin: 0 18px; font-size: 150px; }
+  .chip { position: absolute; left: 960px; top: 540px; display: flex; align-items: center; gap: 14px; padding: 18px 28px; border-radius: 22px; background: #fff; font-weight: 800; font-size: 32px; box-shadow: 0 20px 50px -15px rgba(15,23,42,.3); white-space: nowrap; }
+  .chip i { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; color: var(--ink); }
+
+  /* Shared feature layout */
+  .copy { position: absolute; left: 150px; top: 0; bottom: 0; width: 760px; display: flex; flex-direction: column; justify-content: center; gap: 34px; }
+  .copy h2 { font-size: 128px; }
+  .copy p { font-size: 34px; font-weight: 600; color: rgba(30,41,59,.7); line-height: 1.4; max-width: 680px; }
+
+  /* Scene 2 */
+  .bubble { padding: 30px 36px; border-radius: 30px; font-size: 38px; font-weight: 700; }
+  .caret { display: inline-block; width: 4px; height: 44px; background: var(--purple); vertical-align: -8px; margin-left: 4px; }
+  .txn { display: flex; align-items: center; gap: 26px; padding: 30px 34px; border-radius: 28px; background: var(--cream); border: 2px solid #eef0f4; }
+  .txn .ic { width: 84px; height: 84px; border-radius: 24px; display: grid; place-items: center; font-size: 38px; }
+
+  /* Scene 3 */
+  .receipt { width: 520px; padding: 54px 50px 70px; background: #fff; font-family: 'Courier New', monospace; color: var(--ink8); position: relative; }
+  .receipt .row { display: flex; justify-content: space-between; font-size: 26px; margin: 12px 0; font-weight: 700; }
+  .scanline { position: absolute; left: -30px; right: -30px; height: 8px; border-radius: 8px; background: var(--purple); box-shadow: 0 0 40px 14px rgba(139,92,246,.45); }
+  .xchip { position: absolute; display: flex; align-items: center; gap: 18px; padding: 22px 30px; border-radius: 24px; background: #fff; font-size: 30px; font-weight: 800; box-shadow: 0 24px 60px -20px rgba(15,23,42,.35); white-space: nowrap; }
+  .xchip small { display: block; font-size: 18px; color: var(--ink4); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .xchip i { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; font-size: 26px; }
+
+  /* Scene 4 */
+  #s4 { background: var(--ink); color: #fff; }
+  #s4 .copy p { color: rgba(226,232,240,.75); }
+  .dcard { background: #1e293b; border-radius: 36px; border: 1px solid rgba(255,255,255,.08); box-shadow: 0 40px 120px -30px rgba(0,0,0,.6); }
+
+  /* Scene 5 */
+  #s5 { background: var(--ink); color: #fff; }
+  .cta { display: inline-flex; align-items: center; gap: 18px; padding: 30px 54px; border-radius: 28px; background: var(--lime); color: var(--ink); font-weight: 800; font-size: 44px; box-shadow: 0 24px 80px -16px rgba(209,255,79,.55); }
+
+  .wipe { position: absolute; top: -200px; bottom: -200px; width: 2600px; left: 0; transform: translateX(3000px) skewX(-14deg); z-index: 50; }
+
+  /* ================= VERTICAL 1080x1920 (promo.html?vertical) ================= */
+  .vbr { display: none; }
+  html.v .vbr { display: inline; }
+  html.v .hbr { display: none; }
+  html.v, html.v body, html.v #stage { width: 1080px; height: 1920px; }
+  html.v #s1 .word { font-size: 140px; margin: 0 12px; }
+  html.v .chip { left: 540px; top: 960px; }
+  html.v .copy { left: 90px; right: 90px; top: 300px; bottom: auto; width: auto; justify-content: flex-start; gap: 34px; }
+  html.v .copy h2 { font-size: 150px; }
+  html.v .copy p { font-size: 40px; max-width: 880px; }
+  html.v #s2card { left: 90px !important; top: 1020px !important; width: 900px !important; height: 680px !important; }
+  html.v #s3receiptWrap { left: 90px !important; top: 1000px !important; }
+  html.v #x1 { left: 560px !important; top: 1020px !important; }
+  html.v #x2 { left: 620px !important; top: 1290px !important; }
+  html.v #x3 { left: 540px !important; top: 1560px !important; }
+  html.v #s4card { left: 90px !important; top: 1020px !important; width: 900px !important; height: 560px !important; }
+  html.v #s4card svg { width: 800px; height: 263px; }
+  html.v #s4coach { left: 90px !important; top: 1640px !important; width: 900px !important; }
+  html.v #s2 .blob, html.v #s3 .blob, html.v #s4 .blob { left: 140px !important; top: 1100px !important; }
+  html.v #logo { font-size: 240px !important; }
+  html.v #tagline { font-size: 56px !important; }
+  html.v .cta { font-size: 38px; padding: 28px 44px; }
+  html.v #trust { font-size: 28px !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- SCENE 1: Hook -->
+  <section class="scene" id="s1">
+    <div class="blob" id="b1" style="width:700px;height:700px;background:var(--purple)"></div>
+    <div class="blob" id="b2" style="width:600px;height:600px;background:var(--pink)"></div>
+    <div class="blob" id="b3" style="width:560px;height:560px;background:var(--lime);opacity:.7"></div>
+    <div class="chip" id="c1"><i class="pi pi-shopping-cart" style="background:#fde68a"></i>-$62.10</div>
+    <div class="chip" id="c2"><i class="pi pi-car" style="background:#a5f3fc"></i>-$18.00</div>
+    <div class="chip" id="c3"><i class="pi pi-video" style="background:#fbcfe8"></i>-$15.99</div>
+    <div class="chip" id="c4"><i class="pi pi-wallet" style="background:#ddd6fe"></i>-$4.50</div>
+    <div class="chip" id="c5"><i class="pi pi-receipt" style="background:#ecfccb"></i>-$84.20</div>
+    <div class="chip" id="c6"><i class="pi pi-bolt" style="background:#fed7aa"></i>-$120.00</div>
+    <div class="abs" id="s1text" style="inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center">
+      <div class="h-big">
+        <span class="word">Where</span><span class="word">did</span><br class="vbr" /><span class="word">your</span><br class="hbr" />
+        <span class="word">money</span><br class="vbr" /><span class="word grad" style="padding-right:10px">go?</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 2: Magic Entry -->
+  <section class="scene" id="s2">
+    <div class="blob" style="width:800px;height:800px;left:1100px;top:150px;background:var(--purple);opacity:.25"></div>
+    <div class="copy" id="s2copy">
+      <div><span class="tag" style="background:var(--ink);color:var(--lime)"><i class="pi pi-sparkles"></i>MAGIC ENTRY</span></div>
+      <h2 class="h-big">Just<br /><span class="grad">say it.</span></h2>
+      <p>Type it like a text. Plete AI logs it for you.</p>
+    </div>
+    <div class="card abs" id="s2card" style="left:1010px;top:230px;width:780px;height:620px;padding:56px;display:flex;flex-direction:column;gap:40px">
+      <div style="display:flex;align-items:center;gap:16px;font-weight:800;font-size:28px;color:var(--ink4)">
+        <i class="pi pi-microphone" style="color:var(--purple);font-size:28px"></i>Ask Plete AI
+      </div>
+      <div class="bubble" id="s2bubble" style="background:#f3f0ff;color:var(--ink);align-self:flex-start;max-width:100%">
+        <span id="s2typed"></span><span class="caret" id="s2caret"></span>
+      </div>
+      <div id="s2spark" style="display:flex;align-items:center;gap:14px;font-size:26px;font-weight:800;color:var(--purple)">
+        <i class="pi pi-sparkles"></i>Categorizing…
+      </div>
+      <div class="txn" id="s2txn">
+        <div class="ic" style="background:#fde68a"><i class="pi pi-wallet"></i></div>
+        <div style="flex:1">
+          <div style="font-size:34px;font-weight:800">Food &amp; Dining</div>
+          <div style="font-size:24px;font-weight:700;color:var(--ink4)">Coffee &amp; lunch · Oct 16</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:40px;font-weight:800;color:var(--pink)">-$14.20</div>
+          <div id="s2saved" style="font-size:22px;font-weight:800;color:#16a34a;display:flex;align-items:center;gap:8px;justify-content:flex-end"><i class="pi pi-check"></i>Saved</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: Receipt OCR -->
+  <section class="scene" id="s3">
+    <div class="blob" style="width:800px;height:800px;left:900px;top:200px;background:var(--lime);opacity:.45"></div>
+    <div class="copy" id="s3copy">
+      <div><span class="tag" style="background:var(--ink);color:var(--lime)"><i class="pi pi-camera"></i>RECEIPT SCAN</span></div>
+      <h2 class="h-big">Snap any<br /><span class="grad">receipt.</span></h2>
+      <p>Even the crumpled ones. Done in seconds.</p>
+    </div>
+    <div class="abs" id="s3receiptWrap" style="left:1050px;top:150px">
+      <div class="receipt card" id="s3receipt" style="border-radius:20px">
+        <div style="text-align:center;font-size:34px;font-weight:900;letter-spacing:.04em">WHOLE FOODS</div>
+        <div style="text-align:center;font-size:20px;margin-bottom:26px;color:var(--ink4)">10/17/2026 · 14:22</div>
+        <div class="row"><span>Avocados x3</span><span>$6.00</span></div>
+        <div class="row"><span>Oat Milk</span><span>$4.79</span></div>
+        <div class="row"><span>Salmon Fillet</span><span>$18.40</span></div>
+        <div class="row"><span>Sourdough</span><span>$6.50</span></div>
+        <div class="row"><span>Berries</span><span>$9.98</span></div>
+        <div class="row"><span>Pasta &amp; Sauce</span><span>$11.53</span></div>
+        <div class="row"><span>Coffee Beans</span><span>$27.00</span></div>
+        <div style="border-top:3px dashed #cbd5e1;margin:22px 0"></div>
+        <div class="row" style="font-size:34px"><span>TOTAL</span><span>$84.20</span></div>
+        <div class="scanline" id="s3scan"></div>
+      </div>
+    </div>
+    <div class="xchip" id="x1" style="left:1500px;top:190px"><i class="pi pi-shopping-cart" style="background:#ecfccb"></i><div><small>Merchant</small>Whole Foods</div></div>
+    <div class="xchip" id="x2" style="left:1540px;top:420px"><i class="pi pi-receipt" style="background:#ddd6fe"></i><div><small>Total</small>$84.20</div></div>
+    <div class="xchip" id="x3" style="left:1480px;top:650px"><i class="pi pi-check" style="background:#bbf7d0;color:#16a34a"></i><div><small>Groceries</small>98% match</div></div>
+  </section>
+
+  <!-- SCENE 4: AI Coach / Grow -->
+  <section class="scene" id="s4">
+    <div class="blob" style="width:900px;height:900px;left:1000px;top:100px;background:var(--purple);opacity:.35"></div>
+    <div class="copy" id="s4copy">
+      <div><span class="tag" style="background:rgba(255,255,255,.1);color:var(--lime)"><i class="pi pi-chart-line"></i>AI COACH</span></div>
+      <h2 class="h-big">Watch it<br /><span style="color:var(--lime)">grow.</span></h2>
+      <p>Forecasts, what-if simulations &amp; coaching built on your real habits.</p>
+    </div>
+    <div class="dcard abs" id="s4card" style="left:1000px;top:170px;width:800px;height:500px;padding:50px">
+      <div style="font-size:24px;font-weight:700;color:var(--ink4)">Projected savings · 12 mo</div>
+      <div id="s4num" style="font-size:96px;font-weight:800;letter-spacing:-0.04em;color:#fff">$0</div>
+      <svg width="700" height="230" viewBox="0 0 700 230" style="position:absolute;left:50px;bottom:40px;overflow:visible">
+        <defs>
+          <linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".6" stop-color="#ec4899"/><stop offset="1" stop-color="#D1FF4F"/></linearGradient>
+          <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D1FF4F" stop-opacity=".25"/><stop offset="1" stop-color="#D1FF4F" stop-opacity="0"/></linearGradient>
+          <clipPath id="clip"><rect id="clipRect" x="0" y="-40" width="0" height="300"/></clipPath>
+        </defs>
+        <path id="area" clip-path="url(#clip)" fill="url(#fg)" d="" />
+        <path id="line" fill="none" stroke="url(#lg)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="" />
+        <circle id="dot" r="16" fill="#D1FF4F" stroke="#0f172a" stroke-width="6" />
+      </svg>
+    </div>
+    <div class="abs" id="s4coach" style="left:900px;top:720px;width:820px;display:flex;gap:22px;align-items:flex-start">
+      <div style="flex:none;width:80px;height:80px;border-radius:24px;background:var(--lime);display:grid;place-items:center;color:var(--ink);font-size:34px"><i class="pi pi-sparkles"></i></div>
+      <div style="background:#fff;color:var(--ink);padding:28px 34px;border-radius:8px 30px 30px 30px;font-size:30px;font-weight:700;line-height:1.35">
+        Trim dining out by 20% and you'll save <b style="color:var(--purple)">$230/mo</b>.
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 5: Brand + CTA -->
+  <section class="scene" id="s5">
+    <div class="blob" id="b5a" style="width:900px;height:900px;background:var(--purple);opacity:.35"></div>
+    <div class="blob" id="b5b" style="width:700px;height:700px;background:var(--pink);opacity:.25"></div>
+    <div class="abs" style="inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+      <div id="logo" style="font-weight:800;letter-spacing:-0.04em;line-height:1;font-size:260px;display:flex;align-items:baseline">
+        <span id="logoText" style="color:var(--lime)">PLETE</span><span id="logoDot" style="color:var(--lime);display:inline-block">.</span>
+      </div>
+      <div id="tagline" style="margin-top:30px;font-size:52px;font-weight:800;letter-spacing:-0.02em">
+        Know where your money goes.<br /><span style="color:rgba(226,232,240,.7)">Let AI help it grow.</span>
+      </div>
+      <div id="ctaWrap" style="margin-top:60px">
+        <div class="cta">Start free · pletefinance.com <i class="pi pi-arrow-right" style="font-size:34px"></i></div>
+      </div>
+      <div id="trust" style="margin-top:34px;font-size:26px;font-weight:700;color:var(--ink4)">Free Forever plan · Monthly AI credits included</div>
+    </div>
+  </section>
+
+  <div class="wipe" id="w1" style="background:var(--purple)"></div>
+  <div class="wipe" id="w2" style="background:var(--lime)"></div>
+  <div class="wipe" id="w3" style="background:var(--pink)"></div>
+  <div class="wipe" id="w4" style="background:var(--lime)"></div>
+</div>
+
+<script>
+  const DURATION = 15;
+  const V = new URLSearchParams(location.search).has('vertical');
+  if (V) document.documentElement.classList.add('v');
+  const W = V ? 1080 : 1920, H = V ? 1920 : 1080;
+  const $ = (id) => document.getElementById(id);
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const prog = (t, s, e) => clamp((t - s) / (e - s));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const eOut = (k) => 1 - Math.pow(1 - k, 3);
+  const eInOut = (k) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  const eBack = (k) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+  const eIn = (k) => k * k * k;
+  const set = (el, o, tf) => { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf; };
+
+  // Scene boundaries
+  const B = [0, 2.7, 5.8, 8.9, 11.9, 15];
+  const scenes = ['s1', 's2', 's3', 's4', 's5'].map($);
+  const wipes = ['w1', 'w2', 'w3', 'w4'].map($);
+
+  // ---------- Chart geometry ----------
+  const pts = [[0, 200], [70, 185], [140, 192], [210, 160], [280, 150], [350, 120], [420, 128], [490, 90], [560, 70], [630, 40], [700, 10]];
+  function smoothPath(p) {
+    let d = `M${p[0][0]},${p[0][1]}`;
+    for (let i = 1; i < p.length; i++) {
+      const [x0, y0] = p[i - 1], [x1, y1] = p[i], cx = (x0 + x1) / 2;
+      d += ` C${cx},${y0} ${cx},${y1} ${x1},${y1}`;
+    }
+    return d;
+  }
+  const lineD = smoothPath(pts);
+  $('line').setAttribute('d', lineD);
+  $('area').setAttribute('d', lineD + ' L700,230 L0,230 Z');
+  const LEN = $('line').getTotalLength();
+  $('line').style.strokeDasharray = LEN;
+
+  const s1words = [...document.querySelectorAll('#s1 .word')];
+  const chips = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'].map($);
+  const chipTargets = V
+    ? [[-250, -640, -14], [250, -480, 12], [-260, 480, 10], [260, 640, -10], [170, -800, -6], [-190, 800, 8]]
+    : [[-720, -330, -14], [640, -340, 12], [-760, 260, 10], [700, 300, -10], [-200, -440, -6], [260, 430, 8]];
+  // blob anchor positions [x, y] per format
+  const BL = V
+    ? { b1: [-250, -150], b2: [450, 1400], b3: [500, 200], b5a: [-300, -200], b5b: [500, 1300] }
+    : { b1: [-100, -150], b2: [1400, 500], b3: [800, -250], b5a: [-200, -300], b5b: [1300, 500] };
+  const WIPE = V ? [1400, -3000] : [2300, -3000];
+
+  function render(t) {
+    // visibility
+    scenes.forEach((s, i) => { s.style.display = t >= B[i] && t < B[i + 1] + (i === 4 ? 1 : 0) ? 'block' : 'none'; });
+
+    // wipes centered on boundaries
+    wipes.forEach((w, i) => {
+      const b = B[i + 1];
+      const k = eInOut(prog(t, b - 0.35, b + 0.35));
+      w.style.transform = `translateX(${lerp(WIPE[0], WIPE[1], k)}px) skewX(-14deg)`;
+    });
+
+    // ---------- S1 ----------
+    if (t < B[1] + 0.1) {
+      $('b1').style.transform = `translate(${BL.b1[0] + Math.sin(t * 1.3) * 60}px, ${BL.b1[1] + Math.cos(t) * 40}px)`;
+      $('b2').style.transform = `translate(${BL.b2[0] + Math.cos(t * 1.1) * 60}px, ${BL.b2[1] + Math.sin(t * .9) * 50}px)`;
+      $('b3').style.transform = `translate(${BL.b3[0] + Math.sin(t * .8) * 80}px, ${BL.b3[1] + Math.cos(t * 1.2) * 40}px)`;
+      chips.forEach((c, i) => {
+        const k = eOut(prog(t, 0.15 + i * 0.07, 1.1 + i * 0.07));
+        const [tx, ty, r] = chipTargets[i];
+        const drift = Math.sin(t * 2 + i) * 10;
+        set(c, Math.min(1, k * 1.5), `translate(-50%,-50%) translate(${tx * k}px, ${ty * k + drift}px) rotate(${r * k}deg) scale(${lerp(.4, 1, k)})`);
+      });
+      s1words.forEach((w, i) => {
+        const k = prog(t, 0.25 + i * 0.13, 0.75 + i * 0.13);
+        set(w, clamp(k * 2), `translateY(${lerp(80, 0, eOut(k))}px) scale(${lerp(.6, 1, eBack(k))})`);
+      });
+      const ex = eIn(prog(t, 2.25, 2.7));
+      $('s1text').style.transform = `scale(${1 + ex * .25})`;
+      $('s1text').style.opacity = 1 - ex;
+    }
+
+    // ---------- S2 ----------
+    if (t >= B[1] - 0.1 && t < B[2] + 0.1) {
+      const lt = t - B[1];
+      const cin = eOut(prog(lt, 0.0, 0.6));
+      set($('s2copy'), cin, `translateX(${lerp(-80, 0, cin)}px)`);
+      const card = eOut(prog(lt, 0.1, 0.75));
+      set($('s2card'), card, `translateY(${lerp(120, 0, card)}px) rotate(${lerp(4, 0, card)}deg)`);
+      const full = '$14.20 coffee & lunch yesterday';
+      const n = Math.round(full.length * prog(lt, 0.55, 1.55));
+      $('s2typed').textContent = full.slice(0, n);
+      $('s2caret').style.opacity = lt < 1.75 ? (Math.floor(lt * 4) % 2 ? 0.2 : 1) : 0;
+      const sp = prog(lt, 1.6, 1.8) * (1 - prog(lt, 2.05, 2.2));
+      set($('s2spark'), sp, `translateX(${Math.sin(lt * 18) * 3}px)`);
+      const tx = eBack(prog(lt, 2.05, 2.55));
+      set($('s2txn'), clamp(prog(lt, 2.05, 2.3)), `translateY(${lerp(-60, 0, tx)}px) scale(${lerp(.85, 1, tx)})`);
+      const sv = eBack(prog(lt, 2.45, 2.75));
+      set($('s2saved'), clamp(sv), `scale(${sv})`);
+      const out = eIn(prog(t, B[2] - 0.3, B[2]));
+      $('s2').style.transform = `translateX(${-200 * out}px)`;
+    }
+
+    // ---------- S3 ----------
+    if (t >= B[2] - 0.1 && t < B[3] + 0.1) {
+      const lt = t - B[2];
+      const cin = eOut(prog(lt, 0.0, 0.6));
+      set($('s3copy'), cin, `translateX(${lerp(-80, 0, cin)}px)`);
+      const r = eBack(prog(lt, 0.1, 0.8));
+      set($('s3receiptWrap'), clamp(prog(lt, 0.1, 0.4)), `translateY(${lerp(200, 0, r)}px) rotate(${lerp(-14, -4, r)}deg)`);
+      const sc = prog(lt, 0.7, 1.8);
+      const scanY = lerp(0, 760, eInOut(sc));
+      $('s3scan').style.top = scanY + 'px';
+      $('s3scan').style.opacity = sc > 0 && sc < 1 ? 1 : 0;
+      ['x1', 'x2', 'x3'].forEach((id, i) => {
+        const k = eBack(prog(lt, 1.1 + i * 0.3, 1.5 + i * 0.3));
+        set($(id), clamp(prog(lt, 1.1 + i * 0.3, 1.3 + i * 0.3)), `translateX(${lerp(-120, 0, k)}px) scale(${lerp(.7, 1, k)}) translateY(${Math.sin(lt * 2 + i) * 6}px)`);
+      });
+      const out = eIn(prog(t, B[3] - 0.3, B[3]));
+      $('s3').style.transform = `translateX(${-200 * out}px)`;
+    }
+
+    // ---------- S4 ----------
+    if (t >= B[3] - 0.1 && t < B[4] + 0.1) {
+      const lt = t - B[3];
+      const cin = eOut(prog(lt, 0.0, 0.6));
+      set($('s4copy'), cin, `translateX(${lerp(-80, 0, cin)}px)`);
+      const card = eOut(prog(lt, 0.1, 0.7));
+      set($('s4card'), card, `translateY(${lerp(100, 0, card)}px)`);
+      const g = eInOut(prog(lt, 0.45, 2.0));
+      $('line').style.strokeDashoffset = LEN * (1 - g);
+      $('clipRect').setAttribute('width', 700 * g);
+      const p = $('line').getPointAtLength(LEN * g);
+      $('dot').setAttribute('cx', p.x); $('dot').setAttribute('cy', p.y);
+      $('dot').style.opacity = g > 0.01 ? 1 : 0;
+      $('s4num').textContent = '$' + Math.round(2760 * g).toLocaleString('en-US');
+      const co = eBack(prog(lt, 1.6, 2.1));
+      set($('s4coach'), clamp(prog(lt, 1.6, 1.8)), `translateY(${lerp(60, 0, co)}px) scale(${lerp(.9, 1, co)})`);
+      const out = eIn(prog(t, B[4] - 0.3, B[4]));
+      $('s4').style.transform = `translateX(${-200 * out}px)`;
+    }
+
+    // ---------- S5 ----------
+    if (t >= B[4] - 0.1) {
+      const lt = t - B[4];
+      $('b5a').style.transform = `translate(${BL.b5a[0] + Math.sin(lt) * 80}px, ${BL.b5a[1] + Math.cos(lt * .8) * 60}px)`;
+      $('b5b').style.transform = `translate(${BL.b5b[0] + Math.cos(lt * .9) * 80}px, ${BL.b5b[1] + Math.sin(lt) * 60}px)`;
+      const lg = eBack(prog(lt, 0.2, 0.8));
+      set($('logoText'), clamp(prog(lt, 0.2, 0.4)), `scale(${lerp(.6, 1, lg)})`);
+      $('logoText').style.display = 'inline-block';
+      $('logoText').style.letterSpacing = `${lerp(0.15, -0.04, eOut(prog(lt, 0.2, 0.9)))}em`;
+      const dt = prog(lt, 0.7, 1.1);
+      set($('logoDot'), clamp(dt * 3), `translateY(${-300 * Math.pow(1 - eOut(dt), 1) + Math.sin(dt * Math.PI) * -40}px) scale(${lerp(1.6, 1, eOut(dt))})`);
+      const tg = eOut(prog(lt, 1.0, 1.6));
+      set($('tagline'), tg, `translateY(${lerp(40, 0, tg)}px)`);
+      const cta = eBack(prog(lt, 1.5, 2.0));
+      const pulse = 1 + Math.max(0, Math.sin((lt - 2.0) * 4)) * 0.03 * (lt > 2.0 ? 1 : 0);
+      set($('ctaWrap'), clamp(prog(lt, 1.5, 1.7)), `scale(${lerp(.7, 1, cta) * pulse})`);
+      set($('trust'), eOut(prog(lt, 1.9, 2.4)));
+    }
+  }
+
+  window.render = render;
+  window.DURATION = DURATION;
+
+  // Live preview mode (open file in a browser): loops in real time.
+  if (!new URLSearchParams(location.search).has('render')) {
+    const start = performance.now();
+    const loop = () => { render(((performance.now() - start) / 1000) % DURATION); requestAnimationFrame(loop); };
+    document.fonts.ready.then(loop);
+  }
+</script>
+</body>
+</html>

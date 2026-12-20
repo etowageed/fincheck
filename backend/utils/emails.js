@@ -72,6 +72,16 @@ class EmailService {
 
   async send(template, subject, templateData = {}) {
     try {
+      const appBaseUrl = (
+        process.env.FRONTEND_URL || 'https://app.pletefinance.com'
+      ).replace(/\/$/, '');
+      const siteBaseUrl =
+        process.env.NODE_ENV === 'production'
+          ? 'https://pletefinance.com'
+          : appBaseUrl;
+      const supportEmail =
+        process.env.EMAIL_FROM_SUPPORT || 'support@pletefinance.com';
+
       // 1) Render HTML based on a pug template
       const html = pug.renderFile(
         path.join(__dirname, `../views/emails/${template}.pug`),
@@ -79,6 +89,11 @@ class EmailService {
           firstName: this.firstName,
           url: this.url,
           subject,
+          currentYear: new Date().getFullYear(),
+          settingsUrl: `${appBaseUrl}/settings`,
+          privacyUrl: `${siteBaseUrl}/privacy`,
+          termsUrl: `${siteBaseUrl}/terms`,
+          supportEmail,
           ...templateData,
         },
       );

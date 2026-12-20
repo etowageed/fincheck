@@ -197,12 +197,16 @@ html
                 tr
                   td.content-block
                     p(style='margin: 0 0 8px;')
-                      | Plete Finance Inc., 123 Digital Nomad Way, Cloud City.
+                      | &copy; #{currentYear} Plete
                     p(style='margin: 0;')
                       | You received this email because you have an account with Plete. 
-                      a(href='#') Unsubscribe
+                      a(href=settingsUrl) Account Settings
                       |  &bull; 
-                      a(href='#') View in browser
+                      a(href=privacyUrl) Privacy Policy
+                      |  &bull; 
+                      a(href=termsUrl) Terms
+                      |  &bull; 
+                      a(href=`mailto:${supportEmail}`) Support
                     span.footer-brand Plete.
 
 
